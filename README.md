@@ -1,2 +1,2 @@
-# Findor
+# Findora
 Lost and Find Detective
