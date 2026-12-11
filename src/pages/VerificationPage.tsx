@@ -24,6 +24,7 @@ import {
 } from '../lib/auth';
 import { isSupabaseEnabled, supabase } from '../lib/supabase';
 import { getUniversityById } from '../config/universities';
+import { evaluateVerificationAnswers } from '../lib/aiVerification';
 
 export function VerificationPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -99,6 +100,9 @@ export function VerificationPage() {
   const lostItem = items.find((i) => i.id === activeMatch?.lostItemId);
   const foundItem = items.find((i) => i.id === activeMatch?.foundItemId);
   const nextQuestion = activeSession?.questions.find((q) => !q.answered);
+  const proofEval = activeSession
+    ? evaluateVerificationAnswers(activeSession.questions, lostItem, foundItem)
+    : null;
 
   const handleSelectSession = (id: string) => {
     setActiveSessionId(id);
@@ -495,6 +499,16 @@ export function VerificationPage() {
                       </p>
                     ) : (
                       <div className="space-y-3">
+                        {proofEval && (
+                          <div className="flex flex-col gap-1 rounded-lg border border-[#C6F432]/30 bg-[#C6F432]/[0.06] px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                              <span className="font-semibold text-[#C6F432]">
+                                AI Proof Alignment: {proofEval.score}%
+                              </span>
+                              <p className="mt-0.5 text-zinc-300">{proofEval.summary}</p>
+                            </div>
+                          </div>
+                        )}
                         {foundItem?.verificationHint && (
                           <div className="rounded-lg border border-white/10 bg-[#121216] px-3.5 py-2.5 text-xs text-zinc-300">
                             <span className="font-semibold text-[#C6F432]">
