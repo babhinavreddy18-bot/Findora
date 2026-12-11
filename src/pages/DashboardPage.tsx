@@ -14,6 +14,7 @@ import {
 import { useAppStore } from '../context/AppContext';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
+import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { ItemImage } from '../components/ui/ItemImage';
 import { DashboardSkeleton } from '../components/ui/Skeleton';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
@@ -246,7 +247,7 @@ export function DashboardPage() {
               <ArrowUpRight className="h-3.5 w-3.5 text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#C6F432]" />
             </div>
             <p className="mt-2 text-2xl font-bold tracking-tight text-white">
-              {activeLost.length}
+              <AnimatedCounter value={activeLost.length} />
             </p>
             <p className="mt-1.5 text-[11px] text-zinc-500 line-clamp-1">
               Click to filter lost items
@@ -262,7 +263,7 @@ export function DashboardPage() {
             </div>
             <div className="mt-2 flex items-baseline justify-between">
               <p className="text-2xl font-bold tracking-tight text-white">
-                {potentialMatches.length}
+                <AnimatedCounter value={potentialMatches.length} />
               </p>
               {maxConfidence > 0 && (
                 <span className="text-[11px] font-semibold text-[#C6F432]">
@@ -288,7 +289,7 @@ export function DashboardPage() {
               <ShieldCheck className="h-3.5 w-3.5 text-zinc-500 group-hover:text-[#C6F432]" />
             </div>
             <p className="mt-2 text-2xl font-bold tracking-tight text-white">
-              {inProgressVerifications.length}
+              <AnimatedCounter value={inProgressVerifications.length} />
             </p>
             <p className="mt-1.5 text-[11px] text-zinc-500">
               Open verification workspace →
@@ -312,7 +313,7 @@ export function DashboardPage() {
             </div>
             <div className="mt-2 flex items-baseline justify-between">
               <p className="text-2xl font-bold tracking-tight text-[#C6F432]">
-                {recoveredItems.length}
+                <AnimatedCounter value={recoveredItems.length} />
               </p>
               <span className="text-[11px] text-zinc-400">
                 {recoveryRate}% rate

@@ -15,6 +15,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/app';
+import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 
 const ORBIT_ITEMS = [
   {
@@ -74,10 +75,10 @@ const ORBIT_ITEMS = [
 ];
 
 const STATS = [
-  { value: '94.2%', label: 'Visual match accuracy' },
-  { value: '18,400+', label: 'Items reunited with owners' },
-  { value: '3.8 hrs', label: 'Median time to first match' },
-  { value: '120+', label: 'Universities & venues' },
+  { num: 94.2, decimals: 1, suffix: '%', label: 'Visual match accuracy' },
+  { num: 18400, decimals: 0, suffix: '+', formatLocale: true, label: 'Items reunited with owners' },
+  { num: 3.8, decimals: 1, suffix: ' hrs', label: 'Median time to first match' },
+  { num: 120, decimals: 0, suffix: '+', label: 'Universities & venues' },
 ];
 
 const STEPS = [
@@ -510,7 +511,12 @@ export function LandingPage() {
           {STATS.map((stat) => (
             <div key={stat.label}>
               <p className="text-3xl font-bold tracking-tight text-white">
-                {stat.value}
+                <AnimatedCounter
+                  value={stat.num}
+                  decimals={stat.decimals}
+                  suffix={stat.suffix}
+                  formatLocale={stat.formatLocale}
+                />
               </p>
               <p className="mt-1 text-xs font-medium text-zinc-400">{stat.label}</p>
             </div>
@@ -576,12 +582,21 @@ export function LandingPage() {
                 </div>
 
                 <div className="overflow-hidden rounded-xl border-2 border-[#C6F432]/70 bg-[#C6F432]/[0.03]">
-                  <img
-                    src="https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=700&q=80"
-                    alt="Found desk intake laptop"
-                    className="h-44 w-full object-cover"
-                    loading="lazy"
-                  />
+                  <div className="relative h-44 w-full overflow-hidden">
+                    <img
+                      src="https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?auto=format&fit=crop&w=700&q=80"
+                      alt="Found desk intake laptop"
+                      className="h-full w-full object-cover"
+                      loading="lazy"
+                    />
+                    {/* AI Laser Scan Sweep */}
+                    <div
+                      aria-hidden="true"
+                      className="animate-scan-sweep pointer-events-none absolute inset-x-0 h-10 bg-gradient-to-b from-transparent via-[#C6F432]/30 to-transparent"
+                    >
+                      <div className="h-[2px] w-full bg-[#C6F432] shadow-[0_0_12px_#C6F432]" />
+                    </div>
+                  </div>
                   <div className="p-3">
                     <p className="text-xs font-semibold text-[#C6F432]">
                       Found Desk Intake Photo

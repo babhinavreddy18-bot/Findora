@@ -61,6 +61,23 @@
   }
 }
 
+@keyframes scanSweep {
+  0% {
+    top: -12%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 105%;
+    opacity: 0;
+  }
+}
+
 .animate-fade-up {
   animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -71,4 +88,17 @@
 
 .animate-beam-pulse {
   animation: beamPulse 6s ease-in-out infinite;
+}
+
+.animate-scan-sweep {
+  animation: scanSweep 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-float-slow,
+  .animate-beam-pulse,
+  .animate-scan-sweep {
+    animation: none !important;
+  }
 }

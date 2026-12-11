@@ -324,11 +324,19 @@ export function AIMatchesPage() {
                       Found Item Photo
                     </p>
                     <div className="p-3">
-                      <ItemImage
-                        src={foundItem?.imageUrl ?? ''}
-                        alt={foundItem?.name ?? 'Found item'}
-                        className="h-44 w-full rounded-lg border border-white/10"
-                      />
+                      <div className="relative overflow-hidden rounded-lg border border-white/10">
+                        <ItemImage
+                          src={foundItem?.imageUrl ?? ''}
+                          alt={foundItem?.name ?? 'Found item'}
+                          className="h-44 w-full"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="animate-scan-sweep pointer-events-none absolute inset-x-0 h-10 bg-gradient-to-b from-transparent via-[#C6F432]/25 to-transparent"
+                        >
+                          <div className="h-[2px] w-full bg-[#C6F432] shadow-[0_0_10px_#C6F432]" />
+                        </div>
+                      </div>
                       <p className="mt-2.5 text-[11px] text-zinc-400">
                         Logged{' '}
                         {foundItem
