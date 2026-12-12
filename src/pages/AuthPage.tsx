@@ -18,6 +18,7 @@ import {
   INDIAN_UNIVERSITIES,
 } from '../config/universities';
 import { GoogleSignInButton } from '../components/ui/GoogleSignInButton';
+import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { setStoredUser, signInSimple, signUpSimple } from '../lib/auth';
 import { dataService } from '../services/dataService';
 
@@ -37,8 +38,16 @@ export function AuthPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [enteringWorkspace, setEnteringWorkspace] = useState(false);
 
   const selectedUni = getUniversityById(universityId);
+
+  const completeAuthNavigation = () => {
+    setEnteringWorkspace(true);
+    setTimeout(() => {
+      navigate(redirectTo);
+    }, 650);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,7 +80,7 @@ export function AuthPage() {
       return;
     }
 
-    navigate(redirectTo);
+    completeAuthNavigation();
   };
 
   const handleSso = async () => {
@@ -93,8 +102,17 @@ export function AuthPage() {
       authProvider: 'sso',
     });
     setSubmitting(false);
-    navigate(redirectTo);
+    completeAuthNavigation();
   };
+
+  if (enteringWorkspace) {
+    return (
+      <LoadingScreen
+        title={`Entering ${selectedUni.shortName} Server`}
+        subtitle="Loading your campus dashboard, items, and AI matches..."
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[#0B0B0C] text-white">
@@ -331,7 +349,7 @@ export function AuthPage() {
             <GoogleSignInButton
               universityId={universityId}
               redirectPath={redirectTo}
-              onSuccess={() => navigate(redirectTo)}
+              onSuccess={() => completeAuthNavigation()}
               onError={(msg) => setError(msg)}
             />
             <button

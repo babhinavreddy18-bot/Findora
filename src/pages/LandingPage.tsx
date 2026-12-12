@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Search,
   PlusCircle,
@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { APP_CONFIG } from '../config/app';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
+import { LoadingScreen } from '../components/ui/LoadingScreen';
 
 const ORBIT_ITEMS = [
   {
@@ -130,8 +131,24 @@ const TESTIMONIALS = [
 ];
 
 export function LandingPage() {
+  const navigate = useNavigate();
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [scanBoost, setScanBoost] = useState(false);
+  const [navLoading, setNavLoading] = useState<{
+    title: string;
+    subtitle: string;
+  } | null>(null);
+
+  const navigateWithLoader = (
+    to: string,
+    title = 'Opening Findora Auth',
+    subtitle = 'Preparing your campus sign-in...'
+  ) => {
+    setNavLoading({ title, subtitle });
+    setTimeout(() => {
+      navigate(to);
+    }, 450);
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -146,6 +163,9 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#0B0B0C] text-white">
+      {navLoading && (
+        <LoadingScreen title={navLoading.title} subtitle={navLoading.subtitle} />
+      )}
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0B0B0C]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -177,19 +197,27 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              to="/auth"
+            <button
+              type="button"
+              onClick={() => navigateWithLoader('/auth')}
               className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white transition-colors sm:px-3 sm:text-sm"
             >
               Sign in
-            </Link>
-            <Link
-              to="/report?type=lost"
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                navigateWithLoader(
+                  '/report?type=lost',
+                  'Preparing Report Portal',
+                  'Checking campus authentication...'
+                )
+              }
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#C6F432] px-3 py-1.5 text-xs font-semibold text-[#0B0B0C] shadow-[0_0_20px_rgba(198,244,50,0.2)] hover:bg-[#d5fa5c] transition-all sm:px-3.5 sm:py-2 sm:text-sm"
             >
               Report Lost
               <span className="hidden sm:inline">Item</span>
-            </Link>
+            </button>
           </div>
         </div>
       </header>

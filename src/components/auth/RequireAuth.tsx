@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { getAuthenticatedUser, getStoredUser } from '../../lib/auth';
+import { LoadingScreen } from '../ui/LoadingScreen';
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {
   const location = useLocation();
@@ -27,9 +28,10 @@ export function RequireAuth({ children }: { children: React.ReactNode }) {
 
   if (status === 'checking') {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B0B0C] text-xs text-zinc-400">
-        Verifying session...
-      </div>
+      <LoadingScreen
+        title="Verifying session"
+        subtitle="Checking your university authentication..."
+      />
     );
   }
 
