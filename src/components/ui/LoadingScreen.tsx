@@ -11,7 +11,7 @@ interface LoadingScreenProps {
 export function LoadingScreen({
   title = `Loading ${APP_CONFIG.name}`,
   subtitle = 'Preparing your campus workspace...',
-  durationMs = 5000,
+  durationMs = 3000,
 }: LoadingScreenProps) {
   const [progress, setProgress] = useState(8);
 
