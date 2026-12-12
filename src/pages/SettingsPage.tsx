@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   User,
@@ -9,6 +9,7 @@ import {
   LogOut,
   Check,
   RotateCcw,
+  Type,
 } from 'lucide-react';
 import { CAMPUS_LOCATIONS } from '../config/app';
 import {
@@ -16,44 +17,20 @@ import {
   setStoredUser,
   signOutUser,
 } from '../lib/auth';
+import {
+  DEFAULT_SETTINGS,
+  FONT_OPTIONS,
+  LINE_SPACING_OPTIONS,
+  TEXT_SIZE_OPTIONS,
+  applyTypographySettings,
+  loadSettings,
+  saveSettings,
+  type UserSettings,
+} from '../lib/preferences';
 import { dataService } from '../services/dataService';
 import { useToast } from '../context/ToastContext';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-
-interface UserSettings {
-  aiMatchAlerts: boolean;
-  claimUpdates: boolean;
-  campusDigest: boolean;
-  hideContactPublicly: boolean;
-  protectVerificationHints: boolean;
-  enableAiMatching: boolean;
-  defaultLocation: string;
-  minMatchConfidence: number;
-}
-
-const SETTINGS_KEY = 'findora_user_settings';
-
-const DEFAULT_SETTINGS: UserSettings = {
-  aiMatchAlerts: true,
-  claimUpdates: true,
-  campusDigest: false,
-  hideContactPublicly: true,
-  protectVerificationHints: true,
-  enableAiMatching: true,
-  defaultLocation: CAMPUS_LOCATIONS[0],
-  minMatchConfidence: 55,
-};
-
-function loadSettings(): UserSettings {
-  try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<UserSettings>) };
-  } catch {
-    return DEFAULT_SETTINGS;
-  }
-}
 
 function ToggleRow({
   label,
@@ -104,15 +81,21 @@ export function SettingsPage() {
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    applyTypographySettings(settings);
+  }, [
+    settings.fontFamily,
+    settings.textSize,
+    settings.lineSpacing,
+    settings.highContrastText,
+  ]);
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
 
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
-    } catch {
-      // Ignore storage errors
-    }
+    saveSettings(settings);
+    applyTypographySettings(settings);
 
     if (stored) {
       const updatedUser = {
@@ -145,14 +128,11 @@ export function SettingsPage() {
 
   const handleReset = () => {
     setSettings(DEFAULT_SETTINGS);
-    try {
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify(DEFAULT_SETTINGS));
-    } catch {
-      // Ignore
-    }
+    saveSettings(DEFAULT_SETTINGS);
+    applyTypographySettings(DEFAULT_SETTINGS);
     pushToast({
       title: 'Preferences reset',
-      description: 'Restored default privacy, notification, and AI settings.',
+      description: 'Restored default privacy, notification, font, and AI settings.',
       tone: 'info',
     });
   };
@@ -366,6 +346,134 @@ export function SettingsPage() {
             />
             <p className="mt-1 text-[11px] text-zinc-500">
               Only highlight candidate matches at or above this confidence score.
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      {/* Font & Text Preferences */}
+      <Card>
+        <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
+          <Type className="h-4 w-4 text-[#C6F432]" />
+          <h3 className="text-sm font-semibold text-white">
+            Font &amp; Text Appearance
+          </h3>
+        </div>
+
+        <div className="mt-4 space-y-5">
+          {/* Font Family */}
+          <div>
+            <p className="text-xs font-medium text-zinc-300">Font Family</p>
+            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              {FONT_OPTIONS.map((font) => {
+                const active = settings.fontFamily === font.id;
+                return (
+                  <button
+                    key={font.id}
+                    type="button"
+                    onClick={() =>
+                      setSettings((s) => ({ ...s, fontFamily: font.id }))
+                    }
+                    style={{ fontFamily: font.stack }}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left transition-all cursor-pointer ${
+                      active
+                        ? 'border-[#C6F432] bg-[#C6F432]/12 shadow-[0_0_16px_rgba(198,244,50,0.12)]'
+                        : 'border-white/10 bg-[#0B0B0C] hover:border-white/25'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-white">
+                        {font.label}
+                      </span>
+                      {active && (
+                        <span className="h-2 w-2 rounded-full bg-[#C6F432]" />
+                      )}
+                    </div>
+                    <p className="mt-1 text-[11px] text-zinc-400">
+                      {font.sample}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Text Size & Line Spacing */}
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div>
+              <p className="text-xs font-medium text-zinc-300">Text Size</p>
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {TEXT_SIZE_OPTIONS.map((opt) => {
+                  const active = settings.textSize === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() =>
+                        setSettings((s) => ({ ...s, textSize: opt.id }))
+                      }
+                      className={`rounded-lg border px-2.5 py-2 text-center text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[#C6F432] bg-[#C6F432] text-[#0B0B0C] font-semibold'
+                          : 'border-white/15 bg-[#0B0B0C] text-zinc-300 hover:border-white/30'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-medium text-zinc-300">Line Spacing</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {LINE_SPACING_OPTIONS.map((opt) => {
+                  const active = settings.lineSpacing === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() =>
+                        setSettings((s) => ({ ...s, lineSpacing: opt.id }))
+                      }
+                      className={`rounded-lg border px-2.5 py-2 text-center text-xs font-medium transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[#C6F432] bg-[#C6F432] text-[#0B0B0C] font-semibold'
+                          : 'border-white/15 bg-[#0B0B0C] text-zinc-300 hover:border-white/30'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* High Contrast Toggle */}
+          <div className="border-t border-white/[0.06] pt-2">
+            <ToggleRow
+              label="High-Contrast Text"
+              description="Boost secondary label brightness for sharper readability."
+              checked={settings.highContrastText}
+              onChange={(v) =>
+                setSettings((s) => ({ ...s, highContrastText: v }))
+              }
+            />
+          </div>
+
+          {/* Live Text Preview */}
+          <div className="rounded-xl border border-white/10 bg-[#0B0B0C] p-4">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#C6F432]">
+              Live Typography Preview
+            </p>
+            <p className="mt-1.5 text-sm font-semibold text-white">
+              Findora AI matched your Silver MacBook Pro (96% confidence)
+            </p>
+            <p className="mt-1 text-xs text-zinc-400">
+              Located near Main Library 2F Desk. Complete ownership verification
+              to unlock your secure campus pickup code.
             </p>
           </div>
         </div>

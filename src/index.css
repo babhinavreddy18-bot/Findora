@@ -16,10 +16,19 @@
 
   body {
     font-family: var(--font-sans);
+    line-height: var(--app-line-height, 1.5);
     background-color: #0b0b0c;
     color: #ffffff;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  html[data-high-contrast="true"] .text-zinc-400 {
+    color: #d4d4d8;
+  }
+
+  html[data-high-contrast="true"] .text-zinc-500 {
+    color: #a1a1aa;
   }
 
   :focus-visible {
