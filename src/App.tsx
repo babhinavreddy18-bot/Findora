@@ -13,6 +13,7 @@ import { AIMatchesPage } from './pages/AIMatchesPage';
 import { VerificationPage } from './pages/VerificationPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { HelpPage } from './pages/HelpPage';
 
 function ProtectedPage({ children }: { children: React.ReactNode }) {
   return (
@@ -93,6 +94,14 @@ export function App() {
             element={
               <ProtectedPage>
                 <SettingsPage />
+              </ProtectedPage>
+            }
+          />
+          <Route
+            path="/help"
+            element={
+              <ProtectedPage>
+                <HelpPage />
               </ProtectedPage>
             }
           />

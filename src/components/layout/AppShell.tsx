@@ -8,6 +8,7 @@ import {
   Search,
   Sparkles,
   ShieldCheck,
+  HelpCircle,
 } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { CommandPalette } from '../ui/CommandPalette';
@@ -22,6 +23,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/verify': 'Ownership Verification',
   '/admin': 'Admin Operations Console',
   '/settings': 'Account & Settings',
+  '/help': 'Help & Campus Desks',
 };
 
 const MOBILE_NAV = [
@@ -103,6 +105,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <Search className="h-4 w-4" />
             </button>
+
+            <Link
+              to="/help"
+              className="rounded-lg border border-white/15 bg-white/[0.04] p-2 text-zinc-300 hover:bg-white/[0.08] hover:text-[#C6F432]"
+              aria-label="Help & Guide"
+              title="Help & Campus Desks"
+            >
+              <HelpCircle className="h-4 w-4" />
+            </Link>
 
             <Link
               to="/dashboard#notifications"

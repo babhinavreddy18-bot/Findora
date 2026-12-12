@@ -16,6 +16,7 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { CampusHotspots } from '../components/dashboard/CampusHotspots';
+import { QuickStartGuide } from '../components/dashboard/QuickStartGuide';
 import { ItemImage } from '../components/ui/ItemImage';
 import { DashboardSkeleton } from '../components/ui/Skeleton';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
@@ -48,6 +49,22 @@ export function DashboardPage() {
   const [scanning, setScanning] = useState(false);
   const [scanMessage, setScanMessage] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [showGuide, setShowGuide] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('findora_guide_hidden') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const dismissGuide = () => {
+    setShowGuide(false);
+    try {
+      localStorage.setItem('findora_guide_hidden', '1');
+    } catch {
+      // Ignore
+    }
+  };
 
   const activeLost = items.filter(
     (i) => i.type === 'lost' && i.status !== 'recovered'
@@ -230,6 +247,28 @@ export function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Interactive Quick Start Guide & 30s Tour */}
+      {showGuide ? (
+        <QuickStartGuide onDismiss={dismissGuide} />
+      ) : (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              setShowGuide(true);
+              try {
+                localStorage.removeItem('findora_guide_hidden');
+              } catch {
+                // Ignore
+              }
+            }}
+            className="text-xs font-medium text-zinc-400 hover:text-[#C6F432]"
+          >
+            Show 4-Step Quick Guide
+          </button>
+        </div>
+      )}
 
       {/* 4 Interactive KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

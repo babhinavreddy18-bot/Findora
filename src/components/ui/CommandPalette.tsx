@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Shield,
   Settings,
+  HelpCircle,
   X,
   ArrowRight,
 } from 'lucide-react';
@@ -27,6 +28,7 @@ const QUICK_ROUTES = [
   { to: '/verify', label: 'Ownership Verification', icon: ShieldCheck },
   { to: '/admin', label: 'Admin Operations Console', icon: Shield },
   { to: '/settings', label: 'Account & Settings', icon: Settings },
+  { to: '/help', label: 'Help, FAQ & Campus Desks', icon: HelpCircle },
 ];
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
