@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Compass } from 'lucide-react';
 import { APP_CONFIG } from '../../config/app';
+import { FindoraLogo } from './FindoraLogo';
 
 interface LoadingScreenProps {
   title?: string;
@@ -49,9 +49,10 @@ export function LoadingScreen({
         <div className="relative flex h-20 w-20 items-center justify-center">
           <span className="absolute inset-0 rounded-2xl border border-[#C6F432]/30 animate-ping" />
           <span className="absolute -inset-2 rounded-3xl border border-white/10" />
-          <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C6F432] text-[#0B0B0C] shadow-[0_0_32px_rgba(198,244,50,0.45)]">
-            <Compass className="h-7 w-7 animate-spin" style={{ animationDuration: '4s' }} />
-          </div>
+          <FindoraLogo
+            size={56}
+            className="relative shadow-[0_0_32px_rgba(198,244,50,0.35)]"
+          />
         </div>
 
         <p className="mt-6 text-base font-bold tracking-tight text-white">

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#0B0B0C" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="14.5" stroke="#C6F432" stroke-opacity="0.35" stroke-width="2" />
+  <!-- Subtle outer radar arc -->
+  <path
+    d="M17 20C21 14.5 26.5 12 32 12C43 12 52 20.8 52 31.8"
+    stroke="#C6F432"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-opacity="0.7"
+  />
+  <!-- Geometric Location Pin -->
+  <path
+    d="M32 17C24.268 17 18 23.268 18 31C18 40.5 32 52 32 52C32 52 46 40.5 46 31C46 23.268 39.732 17 32 17Z"
+    stroke="#FFFFFF"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
+  <!-- 4-Point AI Sparkle inside Pin -->
+  <path
+    d="M32 24.5L33.8 29.2L38.5 31L33.8 32.8L32 37.5L30.2 32.8L25.5 31L30.2 29.2L32 24.5Z"
+    fill="#C6F432"
+  />
+</svg>

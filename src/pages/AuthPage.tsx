@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Compass,
   Mail,
   Lock,
   ArrowRight,
@@ -19,6 +18,7 @@ import {
 } from '../config/universities';
 import { GoogleSignInButton } from '../components/ui/GoogleSignInButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { FindoraLogo } from '../components/ui/FindoraLogo';
 import { setStoredUser, signInSimple, signUpSimple } from '../lib/auth';
 import { dataService } from '../services/dataService';
 
@@ -125,9 +125,7 @@ export function AuthPage() {
 
         <div className="relative">
           <Link to="/" className="inline-flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C6F432] text-[#0B0B0C]">
-              <Compass className="h-4 w-4" />
-            </div>
+            <FindoraLogo size={32} />
             <span className="text-base font-bold tracking-tight text-white">
               {APP_CONFIG.name}
             </span>

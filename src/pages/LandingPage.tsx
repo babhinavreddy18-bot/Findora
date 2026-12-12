@@ -4,7 +4,6 @@ import {
   Search,
   PlusCircle,
   ArrowRight,
-  Compass,
   Smartphone,
   Wallet,
   KeyRound,
@@ -17,6 +16,7 @@ import {
 import { APP_CONFIG } from '../config/app';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
+import { FindoraLogo } from '../components/ui/FindoraLogo';
 
 const ORBIT_ITEMS = [
   {
@@ -170,9 +170,7 @@ export function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0B0B0C]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C6F432] text-[#0B0B0C] shadow-[0_0_16px_rgba(198,244,50,0.25)]">
-              <Compass className="h-4 w-4" />
-            </div>
+            <FindoraLogo size={32} className="shadow-[0_0_16px_rgba(198,244,50,0.2)]" />
             <span className="text-base font-bold tracking-tight text-white">
               {APP_CONFIG.name}
             </span>
@@ -851,7 +849,7 @@ export function LandingPage() {
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
           <div>
             <div className="flex items-center gap-2 text-white">
-              <Compass className="h-4 w-4 text-[#C6F432]" />
+              <FindoraLogo size={24} />
               <span className="text-sm font-bold">{APP_CONFIG.name}</span>
             </div>
             <p className="mt-3 text-xs leading-relaxed text-zinc-500">
