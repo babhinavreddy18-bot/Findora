@@ -147,7 +147,7 @@ export function LandingPage() {
     setNavLoading({ title, subtitle });
     setTimeout(() => {
       navigate(to);
-    }, 3000);
+    }, 2000);
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

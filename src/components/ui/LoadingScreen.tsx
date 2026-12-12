@@ -11,7 +11,7 @@ interface LoadingScreenProps {
 export function LoadingScreen({
   title = `Loading ${APP_CONFIG.name}`,
   subtitle = 'Preparing your campus workspace...',
-  durationMs = 3000,
+  durationMs = 2000,
 }: LoadingScreenProps) {
   const [progress, setProgress] = useState(8);
 
@@ -59,14 +59,13 @@ export function LoadingScreen({
         </p>
         <p className="mt-1 text-xs text-zinc-400">{subtitle}</p>
 
-        {/* Smooth 5-Second Progress Bar */}
+        {/* Smooth 2-Second Progress Bar */}
         <div className="mt-5 h-1.5 w-52 overflow-hidden rounded-full bg-white/10">
           <div
             className="h-full rounded-full bg-[#C6F432] shadow-[0_0_12px_#C6F432] transition-[width] duration-75 ease-linear"
             style={{ width: `${progress}%` }}
           />
         </div>
-        <p className="mt-2 font-mono text-[11px] text-[#C6F432]">{progress}%</p>
       </div>
     </div>
   );
