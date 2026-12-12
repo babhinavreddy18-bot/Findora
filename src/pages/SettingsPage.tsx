@@ -19,7 +19,6 @@ import {
 } from '../lib/auth';
 import {
   DEFAULT_SETTINGS,
-  FONT_OPTIONS,
   LINE_SPACING_OPTIONS,
   TEXT_SIZE_OPTIONS,
   applyTypographySettings,
@@ -84,7 +83,6 @@ export function SettingsPage() {
   useEffect(() => {
     applyTypographySettings(settings);
   }, [
-    settings.fontFamily,
     settings.textSize,
     settings.lineSpacing,
     settings.highContrastText,
@@ -351,53 +349,16 @@ export function SettingsPage() {
         </div>
       </Card>
 
-      {/* Font & Text Preferences */}
+      {/* Text Appearance Preferences */}
       <Card>
         <div className="flex items-center gap-2 border-b border-white/[0.08] pb-3">
           <Type className="h-4 w-4 text-[#C6F432]" />
           <h3 className="text-sm font-semibold text-white">
-            Font &amp; Text Appearance
+            Text Appearance
           </h3>
         </div>
 
         <div className="mt-4 space-y-5">
-          {/* Font Family */}
-          <div>
-            <p className="text-xs font-medium text-zinc-300">Font Family</p>
-            <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              {FONT_OPTIONS.map((font) => {
-                const active = settings.fontFamily === font.id;
-                return (
-                  <button
-                    key={font.id}
-                    type="button"
-                    onClick={() =>
-                      setSettings((s) => ({ ...s, fontFamily: font.id }))
-                    }
-                    style={{ fontFamily: font.stack }}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left transition-all cursor-pointer ${
-                      active
-                        ? 'border-[#C6F432] bg-[#C6F432]/12 shadow-[0_0_16px_rgba(198,244,50,0.12)]'
-                        : 'border-white/10 bg-[#0B0B0C] hover:border-white/25'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-white">
-                        {font.label}
-                      </span>
-                      {active && (
-                        <span className="h-2 w-2 rounded-full bg-[#C6F432]" />
-                      )}
-                    </div>
-                    <p className="mt-1 text-[11px] text-zinc-400">
-                      {font.sample}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Text Size & Line Spacing */}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             <div>

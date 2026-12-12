@@ -1,6 +1,5 @@
 import { CAMPUS_LOCATIONS } from '../config/app';
 
-export type FontFamilyOption = 'inter' | 'jakarta' | 'grotesk' | 'lora' | 'mono';
 export type TextSizeOption = 'compact' | 'default' | 'large' | 'xl';
 export type LineSpacingOption = 'compact' | 'normal' | 'relaxed';
 
@@ -13,51 +12,12 @@ export interface UserSettings {
   enableAiMatching: boolean;
   defaultLocation: string;
   minMatchConfidence: number;
-  fontFamily: FontFamilyOption;
   textSize: TextSizeOption;
   lineSpacing: LineSpacingOption;
   highContrastText: boolean;
 }
 
 export const SETTINGS_KEY = 'findora_user_settings';
-
-export const FONT_OPTIONS: Array<{
-  id: FontFamilyOption;
-  label: string;
-  sample: string;
-  stack: string;
-}> = [
-  {
-    id: 'inter',
-    label: 'Inter (Default)',
-    sample: 'Clean & balanced UI',
-    stack: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-  },
-  {
-    id: 'jakarta',
-    label: 'Plus Jakarta Sans',
-    sample: 'Modern geometric',
-    stack: '"Plus Jakarta Sans", "Inter", sans-serif',
-  },
-  {
-    id: 'grotesk',
-    label: 'Space Grotesk',
-    sample: 'Sharp editorial tech',
-    stack: '"Space Grotesk", "Inter", sans-serif',
-  },
-  {
-    id: 'lora',
-    label: 'Lora Serif',
-    sample: 'Classic readable serif',
-    stack: '"Lora", Georgia, serif',
-  },
-  {
-    id: 'mono',
-    label: 'JetBrains Mono',
-    sample: 'Technical monospace',
-    stack: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
-  },
-];
 
 export const TEXT_SIZE_OPTIONS: Array<{
   id: TextSizeOption;
@@ -89,7 +49,6 @@ export const DEFAULT_SETTINGS: UserSettings = {
   enableAiMatching: true,
   defaultLocation: CAMPUS_LOCATIONS[0],
   minMatchConfidence: 55,
-  fontFamily: 'inter',
   textSize: 'default',
   lineSpacing: 'normal',
   highContrastText: false,
@@ -117,8 +76,6 @@ export function applyTypographySettings(settings: UserSettings): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
 
-  const fontMeta =
-    FONT_OPTIONS.find((f) => f.id === settings.fontFamily) ?? FONT_OPTIONS[0];
   const sizeMeta =
     TEXT_SIZE_OPTIONS.find((s) => s.id === settings.textSize) ??
     TEXT_SIZE_OPTIONS[1];
@@ -126,7 +83,7 @@ export function applyTypographySettings(settings: UserSettings): void {
     LINE_SPACING_OPTIONS.find((l) => l.id === settings.lineSpacing) ??
     LINE_SPACING_OPTIONS[1];
 
-  root.style.setProperty('--font-sans', fontMeta.stack);
+  root.style.removeProperty('--font-sans');
   root.style.fontSize = sizeMeta.px;
   root.style.setProperty('--app-line-height', spacingMeta.value);
   root.dataset.highContrast = settings.highContrastText ? 'true' : 'false';
