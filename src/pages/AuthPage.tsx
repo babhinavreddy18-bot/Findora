@@ -19,7 +19,7 @@ import {
 import { GoogleSignInButton } from '../components/ui/GoogleSignInButton';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { FindoraLogo } from '../components/ui/FindoraLogo';
-import { setStoredUser, signInSimple, signUpSimple } from '../lib/auth';
+import { getStoredUser, setStoredUser, signInSimple, signUpSimple } from '../lib/auth';
 import { dataService } from '../services/dataService';
 
 export function AuthPage() {
@@ -124,7 +124,10 @@ export function AuthPage() {
         />
 
         <div className="relative">
-          <Link to="/" className="inline-flex items-center gap-2.5">
+          <Link
+            to={getStoredUser() ? '/dashboard' : '/'}
+            className="inline-flex items-center gap-2.5"
+          >
             <FindoraLogo size={32} />
             <span className="text-base font-bold tracking-tight text-white">
               {APP_CONFIG.name}

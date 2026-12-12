@@ -17,6 +17,7 @@ import { APP_CONFIG } from '../config/app';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
 import { LoadingScreen } from '../components/ui/LoadingScreen';
 import { FindoraLogo } from '../components/ui/FindoraLogo';
+import { getStoredUser } from '../lib/auth';
 
 const ORBIT_ITEMS = [
   {
@@ -169,7 +170,10 @@ export function LandingPage() {
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#0B0B0C]/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="flex items-center gap-2.5">
+          <Link
+            to={getStoredUser() ? '/dashboard' : '/'}
+            className="flex items-center gap-2.5"
+          >
             <FindoraLogo size={32} className="shadow-[0_0_16px_rgba(198,244,50,0.2)]" />
             <span className="text-base font-bold tracking-tight text-white">
               {APP_CONFIG.name}

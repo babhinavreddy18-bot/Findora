@@ -67,7 +67,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
     <div className="flex h-full flex-col border-r border-white/[0.08] bg-[#0B0B0C] text-white">
       {/* Brand header */}
       <div className="flex h-16 items-center justify-between px-5">
-        <Link to="/" onClick={onClose} className="flex items-center gap-2.5">
+        <Link to="/dashboard" onClick={onClose} className="flex items-center gap-2.5">
           <FindoraLogo size={32} className="shadow-[0_0_16px_rgba(198,244,50,0.2)]" />
           <span className="text-base font-bold tracking-tight text-white">
             {APP_CONFIG.name}
