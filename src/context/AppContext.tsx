@@ -4,6 +4,7 @@ import { computePotentialMatches } from '../services/matchingEngine';
 import { runAIMatchScan } from '../services/geminiMatching';
 import { getAuthenticatedUser, getStoredUser } from '../lib/auth';
 import { getUniversityById } from '../config/universities';
+import { evaluateVerificationAnswers } from '../lib/aiVerification';
 import { supabase } from '../lib/supabase';
 import { useToast } from './ToastContext';
 import type {
@@ -286,7 +287,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       return newSession;
     },
-    [verifications, matches, items, activities, persistLocal]
+    [verifications, matches, items, activities, persistLocal, pushToast]
   );
 
   const startDirectVerificationForItem = useCallback(
@@ -385,6 +386,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       let targetMatchId = '';
       let completedNow = false;
+      let rejectedNow = false;
+      let rejectionReason = '';
       let updatedSessionRef: VerificationSession | undefined;
 
       const nextVerifications = verifications.map((session) => {
@@ -399,6 +402,32 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const allDone = answeredCount === updatedQuestions.length;
         completedNow = allDone;
 
+        let nextSessionStatus: VerificationSession['status'] = 'in_progress';
+        let systemMessageContent = '';
+
+        if (allDone) {
+          const match = matches.find((m) => m.id === session.matchId);
+          const lostItem = items.find((i) => i.id === match?.lostItemId);
+          const foundItem = items.find((i) => i.id === match?.foundItemId);
+          const evalResult = evaluateVerificationAnswers(
+            updatedQuestions,
+            lostItem,
+            foundItem
+          );
+
+          if (!evalResult || !evalResult.passed) {
+            rejectedNow = true;
+            rejectionReason =
+              evalResult?.summary ||
+              'Answers did not match the recorded ownership proof.';
+            nextSessionStatus = 'rejected';
+            systemMessageContent = `Verification strictly rejected (${evalResult?.score ?? 10}% proof alignment): ${rejectionReason}`;
+          } else {
+            nextSessionStatus = 'pending_admin_review';
+            systemMessageContent = `All ownership questions answered (${evalResult.score}% proof alignment). Status updated to Pending Review.`;
+          }
+        }
+
         const newMessages = [
           ...session.messages,
           {
@@ -412,8 +441,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                 {
                   id: `msg-${Date.now()}-s`,
                   sender: 'system' as const,
-                  content:
-                    'All ownership questions answered. Status updated to Pending Admin Review — not yet verified.',
+                  content: systemMessageContent,
                   timestamp: new Date().toISOString(),
                 },
               ]
@@ -424,16 +452,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ...session,
           questions: updatedQuestions,
           progress,
-          status: allDone ? ('pending_admin_review' as const) : ('in_progress' as const),
+          status: nextSessionStatus,
           messages: newMessages,
           updatedAt: new Date().toISOString(),
         };
         return updatedSessionRef;
       });
 
-      const nextStatus: MatchVerificationStatus = completedNow
-        ? 'pending_admin_review'
-        : 'in_progress';
+      const nextStatus: MatchVerificationStatus = rejectedNow
+        ? 'rejected'
+        : completedNow
+          ? 'pending_admin_review'
+          : 'in_progress';
 
       const nextMatches = matches.map((m) =>
         m.id === targetMatchId ? { ...m, verificationStatus: nextStatus } : m
@@ -441,7 +471,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       let newActivity: PlatformActivity | undefined;
       let nextActivities = activities;
-      if (completedNow) {
+      if (rejectedNow) {
+        newActivity = {
+          id: `act-${Date.now()}`,
+          action: 'verification_submitted',
+          title: 'Verification strictly rejected',
+          description: `Wrong ownership answers rejected for match ${targetMatchId}.`,
+          timestamp: new Date().toISOString(),
+        };
+        nextActivities = [newActivity, ...activities];
+        pushToast({
+          title: 'Verification rejected',
+          description: rejectionReason,
+          tone: 'error',
+        });
+      } else if (completedNow) {
         newActivity = {
           id: `act-${Date.now()}`,
           action: 'verification_submitted',
@@ -463,7 +507,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           .catch((err) => setError(err instanceof Error ? err.message : 'Sync failed'));
       }
     },
-    [verifications, matches, items, activities, persistLocal]
+    [verifications, matches, items, activities, persistLocal, pushToast]
   );
 
   const updateMatchVerificationStatus = useCallback(

@@ -25,7 +25,10 @@ import {
 } from '../lib/auth';
 import { isSupabaseEnabled, supabase } from '../lib/supabase';
 import { getUniversityById } from '../config/universities';
-import { evaluateVerificationAnswers } from '../lib/aiVerification';
+import {
+  evaluateVerificationAnswers,
+  validateSingleAnswer,
+} from '../lib/aiVerification';
 
 export function VerificationPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -116,9 +119,11 @@ export function VerificationPage() {
     e.preventDefault();
     if (!activeSession || !nextQuestion) return;
 
-    if (answerText.trim().length < 3) {
+    const validation = validateSingleAnswer(answerText);
+    if (!validation.valid) {
       setSubmitError(
-        'Please enter a meaningful response (at least 3 characters).'
+        validation.reason ||
+          'Please enter a meaningful ownership answer (at least 4 characters).'
       );
       return;
     }
@@ -486,15 +491,34 @@ export function VerificationPage() {
                         location={foundItem?.location}
                       />
                     ) : activeSession.status === 'rejected' ? (
-                      <p className="text-xs text-rose-400">
-                        This claim was rejected during verification review.
-                      </p>
+                      <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-200">
+                        <p className="font-semibold text-rose-300">
+                          Verification Rejected
+                        </p>
+                        <p className="mt-1 text-rose-200/90">
+                          {proofEval && !proofEval.passed
+                            ? `${proofEval.summary} (Proof alignment: ${proofEval.score}%)`
+                            : 'This claim was strictly rejected because the answers did not match the recorded ownership proof.'}
+                        </p>
+                      </div>
                     ) : (
                       <div className="space-y-3">
                         {proofEval && (
-                          <div className="flex flex-col gap-1 rounded-lg border border-[#C6F432]/30 bg-[#C6F432]/[0.06] px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between">
+                          <div
+                            className={`flex flex-col gap-1 rounded-lg border px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between ${
+                              proofEval.passed
+                                ? 'border-[#C6F432]/30 bg-[#C6F432]/[0.06]'
+                                : 'border-rose-500/30 bg-rose-500/10'
+                            }`}
+                          >
                             <div>
-                              <span className="font-semibold text-[#C6F432]">
+                              <span
+                                className={`font-semibold ${
+                                  proofEval.passed
+                                    ? 'text-[#C6F432]'
+                                    : 'text-rose-300'
+                                }`}
+                              >
                                 AI Proof Alignment: {proofEval.score}%
                               </span>
                               <p className="mt-0.5 text-zinc-300">{proofEval.summary}</p>
@@ -511,8 +535,9 @@ export function VerificationPage() {
                         )}
                         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                           <p className="text-xs text-zinc-400">
-                            All questions answered. Verify this product to
-                            authorize desk handover.
+                            {proofEval && !proofEval.passed
+                              ? 'Answers failed ownership proof check. This claim must be rejected.'
+                              : 'All questions answered. Verify this product to authorize desk handover.'}
                           </p>
                           <div className="flex items-center gap-2">
                             <Button
@@ -528,19 +553,21 @@ export function VerificationPage() {
                             >
                               Reject
                             </Button>
-                            <Button
-                              size="sm"
-                              onClick={() =>
-                                updateMatchVerificationStatus(
-                                  activeSession.matchId,
-                                  'verified',
-                                  'Product verified and approved for pickup.'
-                                )
-                              }
-                            >
-                              <ShieldCheck className="h-4 w-4" />
-                              Verify Product
-                            </Button>
+                            {(!proofEval || proofEval.passed) && (
+                              <Button
+                                size="sm"
+                                onClick={() =>
+                                  updateMatchVerificationStatus(
+                                    activeSession.matchId,
+                                    'verified',
+                                    'Product verified and approved for pickup.'
+                                  )
+                                }
+                              >
+                                <ShieldCheck className="h-4 w-4" />
+                                Verify Product
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </div>
