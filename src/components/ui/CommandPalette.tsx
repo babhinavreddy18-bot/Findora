@@ -7,6 +7,7 @@ import {
   PlusCircle,
   ShieldCheck,
   Shield,
+  Settings,
   X,
   ArrowRight,
 } from 'lucide-react';
@@ -25,6 +26,7 @@ const QUICK_ROUTES = [
   { to: '/matches', label: 'AI Matching Dashboard', icon: Sparkles },
   { to: '/verify', label: 'Ownership Verification', icon: ShieldCheck },
   { to: '/admin', label: 'Admin Operations Console', icon: Shield },
+  { to: '/settings', label: 'Account & Settings', icon: Settings },
 ];
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {

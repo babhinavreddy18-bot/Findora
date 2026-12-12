@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Bell,
   Shield,
+  Settings,
   X,
   Compass,
   LogOut,
@@ -150,7 +151,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
           );
         })}
 
-        <div className="my-3 border-t border-white/[0.08] pt-3">
+        <div className="my-3 border-t border-white/[0.08] pt-3 space-y-1">
           <NavLink
             to="/admin"
             onClick={onClose}
@@ -175,6 +176,31 @@ export function Sidebar({ open, onClose }: SidebarProps) {
               </>
             )}
           </NavLink>
+
+          <NavLink
+            to="/settings"
+            onClick={onClose}
+            className={({ isActive }) =>
+              `group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                isActive
+                  ? 'bg-[#C6F432]/12 text-[#C6F432]'
+                  : 'text-zinc-400 hover:bg-white/[0.05] hover:text-white'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Settings
+                  className={`h-4 w-4 ${
+                    isActive
+                      ? 'text-[#C6F432]'
+                      : 'text-zinc-500 group-hover:text-zinc-200'
+                  }`}
+                />
+                Settings
+              </>
+            )}
+          </NavLink>
         </div>
       </nav>
 
@@ -194,10 +220,10 @@ export function Sidebar({ open, onClose }: SidebarProps) {
 
         <div className="flex items-center gap-2">
           <Link
-            to="/auth"
+            to="/settings"
             onClick={onClose}
             className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 transition-colors hover:bg-white/[0.05]"
-            title="Switch account"
+            title="Account & Settings"
           >
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#C6F432] text-xs font-bold text-[#0B0B0C]">
               {user.name.charAt(0).toUpperCase()}

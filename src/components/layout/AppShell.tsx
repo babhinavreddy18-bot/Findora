@@ -21,6 +21,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/matches': 'AI Matching Dashboard',
   '/verify': 'Ownership Verification',
   '/admin': 'Admin Operations Console',
+  '/settings': 'Account & Settings',
 };
 
 const MOBILE_NAV = [
@@ -113,9 +114,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
 
             <Link
-              to="/auth"
+              to="/settings"
               className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C6F432] text-xs font-bold text-[#0B0B0C] hover:bg-[#d5fa5c]"
-              title={`${user.name} (${user.email})`}
+              title={`Account & Settings — ${user.name}`}
             >
               {user.name.charAt(0).toUpperCase()}
             </Link>

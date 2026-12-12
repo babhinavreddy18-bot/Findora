@@ -12,6 +12,7 @@ import { ItemDetailPage } from './pages/ItemDetailPage';
 import { AIMatchesPage } from './pages/AIMatchesPage';
 import { VerificationPage } from './pages/VerificationPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { SettingsPage } from './pages/SettingsPage';
 
 function ProtectedPage({ children }: { children: React.ReactNode }) {
   return (
@@ -84,6 +85,14 @@ export function App() {
             element={
               <ProtectedPage>
                 <AdminDashboardPage />
+              </ProtectedPage>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedPage>
+                <SettingsPage />
               </ProtectedPage>
             }
           />
