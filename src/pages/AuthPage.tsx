@@ -46,7 +46,7 @@ export function AuthPage() {
     setEnteringWorkspace(true);
     setTimeout(() => {
       navigate(redirectTo);
-    }, 650);
+    }, 5000);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

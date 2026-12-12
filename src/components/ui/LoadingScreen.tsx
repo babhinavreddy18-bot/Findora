@@ -1,15 +1,37 @@
+import { useEffect, useState } from 'react';
 import { Compass } from 'lucide-react';
 import { APP_CONFIG } from '../../config/app';
 
 interface LoadingScreenProps {
   title?: string;
   subtitle?: string;
+  durationMs?: number;
 }
 
 export function LoadingScreen({
   title = `Loading ${APP_CONFIG.name}`,
   subtitle = 'Preparing your campus workspace...',
+  durationMs = 5000,
 }: LoadingScreenProps) {
+  const [progress, setProgress] = useState(8);
+
+  useEffect(() => {
+    const start = performance.now();
+    let frameId = 0;
+
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const pct = Math.min(100, Math.round((elapsed / durationMs) * 100));
+      setProgress(Math.max(8, pct));
+      if (elapsed < durationMs) {
+        frameId = requestAnimationFrame(tick);
+      }
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [durationMs]);
+
   return (
     <div
       role="status"
@@ -37,10 +59,14 @@ export function LoadingScreen({
         </p>
         <p className="mt-1 text-xs text-zinc-400">{subtitle}</p>
 
-        {/* Smooth Indeterminate Lime Progress Bar */}
-        <div className="mt-5 h-1 w-48 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-1/2 rounded-full bg-[#C6F432] shadow-[0_0_12px_#C6F432] animate-[pulse_1.1s_ease-in-out_infinite]" />
+        {/* Smooth 5-Second Progress Bar */}
+        <div className="mt-5 h-1.5 w-52 overflow-hidden rounded-full bg-white/10">
+          <div
+            className="h-full rounded-full bg-[#C6F432] shadow-[0_0_12px_#C6F432] transition-[width] duration-75 ease-linear"
+            style={{ width: `${progress}%` }}
+          />
         </div>
+        <p className="mt-2 font-mono text-[11px] text-[#C6F432]">{progress}%</p>
       </div>
     </div>
   );
