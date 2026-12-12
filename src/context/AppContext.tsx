@@ -5,6 +5,7 @@ import { runAIMatchScan } from '../services/geminiMatching';
 import { getAuthenticatedUser, getStoredUser } from '../lib/auth';
 import { getUniversityById } from '../config/universities';
 import { supabase } from '../lib/supabase';
+import { useToast } from './ToastContext';
 import type {
   AIMatch,
   ItemStatus,
@@ -66,6 +67,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const { pushToast } = useToast();
   const [items, setItems] = useState<ReportedItem[]>([]);
   const [matches, setMatches] = useState<AIMatch[]>([]);
   const [verifications, setVerifications] = useState<VerificationSession[]>([]);
@@ -204,9 +206,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setActivities(nextActivities);
       persistLocal(nextItems, nextMatches, verifications, nextActivities);
 
+      pushToast({
+        title: `${input.type === 'lost' ? 'Lost' : 'Found'} report logged`,
+        description:
+          detectedMatches.length > 0
+            ? `${newItem.name} matched ${detectedMatches.length} existing report(s).`
+            : `${newItem.name} added to ${uni.shortName} server.`,
+        tone: 'lime',
+      });
+
       return { item: newItem, newMatchesCount: detectedMatches.length };
     },
-    [items, scopedItems, matches, scopedMatches, verifications, activities, persistLocal]
+    [items, scopedItems, matches, scopedMatches, verifications, activities, persistLocal, pushToast]
   );
 
   const startVerificationForMatch = useCallback(
@@ -530,8 +541,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           newActivity
         )
         .catch((err) => setError(err instanceof Error ? err.message : 'Sync failed'));
+
+      if (status === 'verified' || status === 'rejected') {
+        pushToast({
+          title: status === 'verified' ? 'Product verified' : 'Claim rejected',
+          description: `${lostItem?.name ?? 'Item'} marked as ${status}.`,
+          tone: status === 'verified' ? 'lime' : 'info',
+        });
+      }
     },
-    [matches, verifications, items, activities, persistLocal]
+    [matches, verifications, items, activities, persistLocal, pushToast]
   );
 
   const deleteReport = useCallback(
@@ -595,8 +614,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     persistLocal(nextItems, nextMatches, verifications, nextActivities);
 
     await dataService.insertScannedMatches(newMatches, matchedIds, newActivity);
+    pushToast({
+      title: `AI Scan found ${newMatches.length} new match${newMatches.length > 1 ? 'es' : ''}`,
+      description: `Scanned via ${mode === 'gemini' ? 'Gemini AI' : 'Semantic Engine'}.`,
+      tone: 'lime',
+    });
     return { newMatchesCount: newMatches.length, mode };
-  }, [items, scopedItems, matches, scopedMatches, verifications, activities, persistLocal]);
+  }, [items, scopedItems, matches, scopedMatches, verifications, activities, persistLocal, pushToast]);
 
   return (
     <AppContext.Provider

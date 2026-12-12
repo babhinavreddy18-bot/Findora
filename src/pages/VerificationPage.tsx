@@ -16,6 +16,7 @@ import { ItemImage } from '../components/ui/ItemImage';
 import { VerificationStatusBadge } from '../components/ui/StatusBadge';
 import { EmptyState } from '../components/ui/EmptyState';
 import { GoogleSignInButton } from '../components/ui/GoogleSignInButton';
+import { PickupQrPass } from '../components/ui/PickupQrPass';
 import {
   getAuthenticatedUser,
   getStoredUser,
@@ -476,23 +477,14 @@ export function VerificationPage() {
                 ) : (
                   <div className="space-y-3">
                     {activeSession.status === 'verified' ? (
-                      <div className="flex flex-col gap-2 rounded-xl border border-[#C6F432]/40 bg-[#C6F432]/10 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-2.5 text-xs text-white">
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C6F432]" />
-                          <div>
-                            <p className="font-semibold">
-                              Product Verified &amp; Ready for Pickup
-                            </p>
-                            <p className="text-zinc-300">
-                              Marked as recovered. Present pickup code{' '}
-                              <strong className="font-mono text-[#C6F432]">
-                                FND-{activeSession.matchId.slice(-4).toUpperCase()}
-                              </strong>{' '}
-                              at the desk.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
+                      <PickupQrPass
+                        code={`FND-${activeSession.matchId.slice(-4).toUpperCase()}`}
+                        itemName={lostItem?.name ?? 'Verified Item'}
+                        claimantName={
+                          currentUser?.name || activeSession.claimantName
+                        }
+                        location={foundItem?.location}
+                      />
                     ) : activeSession.status === 'rejected' ? (
                       <p className="text-xs text-rose-400">
                         This claim was rejected during verification review.

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, RotateCcw, CheckCircle2 } from 'lucide-react';
+import { Trash2, RotateCcw, CheckCircle2, Download } from 'lucide-react';
 import { useAppStore } from '../context/AppContext';
 import { dataService } from '../services/dataService';
 import type { UserProfile } from '../types';
@@ -109,6 +109,24 @@ export function AdminDashboardPage() {
     }
     return Array.from(map.values());
   }, [items, storedProfiles]);
+
+  const handleExportCsv = () => {
+    const header = ['ID', 'Type', 'Name', 'Category', 'Location', 'Status', 'Reporter', 'DateTime'];
+    const escape = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = items.map((i) =>
+      [i.id, i.type, i.name, i.category, i.location, i.status, i.reporterName, i.dateTime]
+        .map(escape)
+        .join(',')
+    );
+    const csv = [header.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `findora-reports-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
@@ -239,6 +257,16 @@ export function AdminDashboardPage() {
 
             <button
               type="button"
+              onClick={handleExportCsv}
+              className="ml-1 inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white"
+              title="Export reports as CSV"
+            >
+              <Download className="h-3 w-3" />
+              Export CSV
+            </button>
+
+            <button
+              type="button"
               onClick={() => void resetDemo()}
               className="ml-1 inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.06] hover:text-white"
               title="Reset demo records"
@@ -285,7 +313,7 @@ export function AdminDashboardPage() {
                         (v) => v.matchId === match.id
                       );
 
-                      return (
+  return (
                         <tr key={match.id} className="hover:bg-white/[0.02]">
                           <td className="px-5 py-3.5 text-xs font-mono text-zinc-500">
                             #{match.id.slice(-6).toUpperCase()}
@@ -426,7 +454,7 @@ export function AdminDashboardPage() {
               <tbody className="divide-y divide-white/[0.06]">
                 {directoryUsers.map((u) => {
                   const role = userRoles[u.email] ?? u.defaultRole;
-                  return (
+  return (
                     <tr key={u.email} className="hover:bg-white/[0.02]">
                       <td className="px-5 py-3 text-xs font-semibold text-white">
                         {u.name}

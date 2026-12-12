@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { ToastProvider } from './context/ToastContext';
 import { AppShell } from './components/layout/AppShell';
 import { RequireAuth } from './components/auth/RequireAuth';
 import { LandingPage } from './pages/LandingPage';
@@ -23,8 +24,9 @@ function ProtectedPage({ children }: { children: React.ReactNode }) {
 export function App() {
   return (
     <BrowserRouter>
-      <AppProvider>
-        <Routes>
+      <ToastProvider>
+        <AppProvider>
+          <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/auth" element={<AuthPage />} />
           <Route path="/login" element={<Navigate to="/auth" replace />} />
@@ -87,7 +89,8 @@ export function App() {
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </AppProvider>
+        </AppProvider>
+      </ToastProvider>
     </BrowserRouter>
   );
 }

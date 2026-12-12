@@ -15,6 +15,7 @@ import { useAppStore } from '../context/AppContext';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { AnimatedCounter } from '../components/ui/AnimatedCounter';
+import { CampusHotspots } from '../components/dashboard/CampusHotspots';
 import { ItemImage } from '../components/ui/ItemImage';
 import { DashboardSkeleton } from '../components/ui/Skeleton';
 import { ErrorBanner } from '../components/ui/ErrorBanner';
@@ -606,6 +607,9 @@ export function DashboardPage() {
                 </Button>
               )}
           </Card>
+
+          {/* Campus Hotspots */}
+          <CampusHotspots items={items} />
 
           {/* Live Notifications Feed */}
           <Card id="notifications">

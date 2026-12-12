@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   Menu,
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Sidebar } from './Sidebar';
+import { CommandPalette } from '../ui/CommandPalette';
 import { APP_CONFIG } from '../../config/app';
 import { getStoredUser } from '../../lib/auth';
 
@@ -32,7 +33,19 @@ const MOBILE_NAV = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const user = getStoredUser() ?? {
     name: 'Maya Chen',
     email: 'maya.chen@stanford.edu',
@@ -68,6 +81,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="hidden sm:inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-xs text-zinc-400 hover:bg-white/[0.08] hover:text-white"
+              aria-label="Open quick search"
+            >
+              <Search className="h-3.5 w-3.5" />
+              <span>Quick search</span>
+              <kbd className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold text-zinc-300">
+                ⌘K
+              </kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="rounded-lg border border-white/15 bg-white/[0.04] p-2 text-zinc-300 hover:bg-white/[0.08] hover:text-white sm:hidden"
+              aria-label="Open quick search"
+            >
+              <Search className="h-4 w-4" />
+            </button>
+
             <Link
               to="/dashboard#notifications"
               className="relative rounded-lg border border-white/15 bg-white/[0.04] p-2 text-zinc-300 hover:bg-white/[0.08] hover:text-white"
@@ -120,6 +155,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           );
         })}
       </nav>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
     </div>
   );
 }
